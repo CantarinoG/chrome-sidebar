@@ -1,10 +1,15 @@
 (() => {
   const HOST_ID = "chrome-sidebar-extension-root";
   const SIDEBAR_WIDTH = 82;
-  if (document.getElementById(HOST_ID)) return;
+  const UI_VERSION = "2";
+  const existingHost = document.getElementById(HOST_ID);
+  if (existingHost?.dataset.sidebarVersion === UI_VERSION) return;
+  existingHost?.remove();
+  document.getElementById(`${HOST_ID}-layout`)?.remove();
 
   const host = document.createElement("div");
   host.id = HOST_ID;
+  host.dataset.sidebarVersion = UI_VERSION;
   host.style.cssText =
     `all:initial;position:fixed;inset:0 0 0 auto;width:${SIDEBAR_WIDTH}px;height:100vh;height:100dvh;z-index:2147483647;pointer-events:none;`;
   const shadow = host.attachShadow({ mode: "closed" });
@@ -302,6 +307,7 @@
   const saveLabel = shadow.querySelector(".save-label");
   const closeButton = shadow.querySelector(".close-split");
   const toast = shadow.querySelector(".toast");
+  const faviconCache = new Map();
   let currentState;
   let toastTimer;
 
@@ -327,6 +333,47 @@
     } catch (error) {
       notify(error.message);
       return undefined;
+    }
+  }
+
+  async function loadFavicon(siteId, badge) {
+    if (!currentState?.faviconAccess) return;
+    if (!faviconCache.has(siteId)) {
+      faviconCache.set(
+        siteId,
+        chrome.runtime
+          .sendMessage({ type: "GET_SAVED_SITE_FAVICON", id: siteId })
+          .catch(() => undefined),
+      );
+    }
+
+    const response = await faviconCache.get(siteId);
+    if (!response?.ok) {
+      faviconCache.delete(siteId);
+      return;
+    }
+    if (!badge.isConnected) return;
+
+    try {
+      const binary = atob(response.base64);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      const bitmap = await createImageBitmap(
+        new Blob([bytes], { type: "image/png" }),
+      );
+      const canvas = document.createElement("canvas");
+      canvas.className = "favicon";
+      canvas.width = 32;
+      canvas.height = 32;
+      canvas.setAttribute("aria-hidden", "true");
+      const context = canvas.getContext("2d");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      if (!badge.isConnected) return;
+      badge.append(canvas);
+      badge.classList.add("has-favicon");
+    } catch {
+      faviconCache.delete(siteId);
+      // Keep the initial-letter fallback if the browser cannot decode the icon.
     }
   }
 
@@ -360,26 +407,12 @@
       fallback.className = "fallback";
       fallback.textContent = site.title.trim().slice(0, 1).toUpperCase() || "↗";
       badge.append(fallback);
-      if (site.faviconUrl && /^(https?:\/\/|data:image\/)/i.test(site.faviconUrl)) {
-        const favicon = document.createElement("img");
-        favicon.className = "favicon";
-        favicon.alt = "";
-        favicon.decoding = "async";
-        favicon.loading = "lazy";
-        favicon.src = site.faviconUrl;
-        favicon.addEventListener(
-          "load",
-          () => badge.classList.add("has-favicon"),
-          { once: true },
-        );
-        favicon.addEventListener("error", () => favicon.remove(), { once: true });
-        badge.append(favicon);
-      }
       let hue = 0;
       for (const character of site.url) {
         hue = (hue * 31 + character.charCodeAt(0)) % 360;
       }
       badge.style.setProperty("--badge-hue", hue);
+      void loadFavicon(site.id, badge);
       const label = document.createElement("span");
       label.className = "label";
       label.textContent = site.title;

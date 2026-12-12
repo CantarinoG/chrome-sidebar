@@ -31,6 +31,8 @@ nem seu estado de navegação.
 - Usar a Split View nativa do Chrome 155+; sem fallback de janela/iframe.
 - Solicitar acesso opcional a HTTP/HTTPS de todos os sites para habilitar a
   faixa automática.
+- Solicitar a permissão opcional `favicon` para mostrar os ícones de site do
+  Chrome; se negada, manter iniciais como fallback.
 - Ao dividir, desafixar temporariamente a aba auxiliar porque o Chrome exige
   que ambas as abas de um Split View tenham o mesmo estado de fixação. Ao
   desfazer a divisão, fixá-la novamente.
@@ -73,8 +75,8 @@ nem seu estado de navegação.
 - JavaScript nativo, HTML e CSS.
 - Tipografia Inter distribuída localmente sob SIL Open Font License; sem
   requisições de fontes externas.
-- Favicon real da aba salvo como metadado do pin, com fallback para inicial
-  quando o site não fornece um ícone utilizável.
+- Favicon do Chrome obtido pelo endpoint `_favicon/` com permissão opcional;
+  fallback para inicial quando não autorizado ou indisponível.
 - Content script: desenha e controla a faixa nas páginas permitidas.
 - Service worker: permissões, armazenamento, procura/criação/movimentação de
   abas e operações Split View.

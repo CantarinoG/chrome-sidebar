@@ -12,9 +12,14 @@
       <p id="status" role="status">Checking site access…</p>
       <p class="note">
         The saved-sites rail needs permission to appear on websites. Chrome
-        pages and other restricted pages are not supported.
+        pages and other restricted pages are not supported. Site icons require
+        a separate optional permission; they are fetched through Chrome rather
+        than an external icon service.
       </p>
       <button id="permission-action" type="button" disabled>Loading…</button>
+      <button id="favicon-action" class="secondary" type="button" hidden>
+        Enable site icons
+      </button>
     </main>
     <script src="popup.js"></script>
   </body>

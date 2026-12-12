@@ -26,10 +26,14 @@ as an unpacked extension from `chrome://extensions` in a compatible Chrome build
 1. Turn on **Developer mode** on `chrome://extensions`.
 2. Choose **Load unpacked** and select this repository directory.
 3. Click the extension icon, choose **Enable on all websites**, and approve
-   Chrome's optional site-access prompt.
+   Chrome's optional site-access and site-icon prompts.
 4. On a supported website, choose **Save** at the bottom of the sidebar. Select
    a saved site to open it side-by-side. The sidebar moves to the companion page;
    closing the split leaves its tab open and restores its pinned status.
+
+If website access was already enabled before the icon permission was added,
+click **Enable site icons** in the extension popup. Without that optional
+permission, saved sites use initial letters instead of favicons.
 
 Run the pure logic tests with:
 

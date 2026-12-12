@@ -162,7 +162,8 @@ arquivo de fonte e sua licença passam a fazer parte do pacote.
 
 ## ADR-006 — Ícone visual, favicons reais e largura reservada no layout
 
-**Status:** Aprovada
+**Status:** Parcialmente substituída por ADR-007 (método de favicon); ícones e
+reserva de layout permanecem ativos.
 **Data:** 2026-12-12
 
 **Problema:** Iniciais genéricas tornam os pins difíceis de reconhecer, e a
@@ -172,23 +173,21 @@ sidebar fixa por cima da página pode encobrir conteúdo.
 
 - Manter iniciais e o overlay atual: simples, mas não satisfaz a identificação
   nem evita a sobreposição visual.
-- Usar `favIconUrl` da aba remetente e reservar largura no layout raiz: mostra o
-  ícone já conhecido pelo Chrome e reflowa o conteúdo normal da página.
+- Usar `favIconUrl` da aba remetente e reservar largura no layout raiz: simples,
+  mas a imagem direta pode ser bloqueada pela CSP da página.
 - Buscar um favicon por serviço externo: adicionaria dependência e compartilharia
   navegação com terceiros.
 
-**Decisão escolhida:** Distribuir ícones PNG da extensão nos tamanhos padrão.
-Armazenar somente favicon HTTP/HTTPS ou `data:image` fornecido pelo Chrome;
-exibir a inicial se a imagem falhar. Enquanto a sidebar estiver visível,
-reservar 82 px no lado direito da área de layout da página e remover a regra ao
-ocultá-la.
+**Decisão escolhida (original):** Distribuir ícones PNG da extensão nos tamanhos
+padrão, usar `favIconUrl` fornecido pelo Chrome e exibir a inicial se a imagem
+falhar. Enquanto a sidebar estiver visível, reservar 82 px no lado direito da
+área de layout da página e remover a regra ao ocultá-la.
 
 **Responsável pela decisão:** Usuário solicitou ícones reais e que o conteúdo da
 página não ficasse coberto.
 
-**Justificativa:** O browser já conhece o favicon, sem consulta a serviços
-externos; reduzir a largura disponível faz o layout normal fluir ao lado da
-sidebar.
+**Justificativa:** O browser já conhece o favicon; reduzir a largura disponível
+faz o layout normal fluir ao lado da sidebar.
 
 **Consequências positivas:** Pins reconhecíveis e menos conteúdo sob a sidebar.
 
@@ -199,3 +198,45 @@ sob controle do site. Favicon pode ser bloqueado pela CSP, caso em que a inicial
 
 **Impacto no projeto:** Manifesto/ícones, modelo de pins, content script,
 armazenamento local e documentação de limites.
+
+## ADR-007 — Chrome Favicon API para imagens dos pins
+
+**Status:** Aprovada
+**Data:** 2026-12-12
+
+**Problema:** A URL direta de favicon pode estar ausente na aba ou ser bloqueada
+pela política CSP da página, fazendo o pin exibir somente a inicial.
+
+**Alternativas consideradas:**
+
+- Manter `favIconUrl` como imagem remota: não é consistente em páginas com CSP
+  restritiva.
+- Buscar ícones por um serviço externo: compartilha os sites salvos com terceiros.
+- Usar o recurso `_favicon/` do Chrome e torná-lo acessível ao content script:
+  entrega a imagem através da origem da extensão.
+
+**Decisão escolhida:** O service worker consulta a Chrome Favicon API `_favicon/`
+e envia os bytes PNG ao content script, que os desenha em canvas. Solicitar a
+permissão opcional `favicon` explicitamente no popup e manter iniciais se o
+usuário negar ou se Chrome não retornar um ícone.
+
+**Responsável pela decisão:** Usuário solicitou que os pins mostrassem seus
+ícones reais após o primeiro método continuar mostrando iniciais.
+
+**Justificativa:** É o mecanismo oficial do Chrome para buscar favicons em
+extensões e para exibi-los em content scripts; não requer serviço de terceiros.
+
+**Consequências positivas:** A imagem não é requisitada pelo DOM do site, então
+não depende da CSP `img-src` visitada; a permissão pode ser concedida
+separadamente.
+
+**Consequências negativas:** O Chrome mostra a permissão “Read the icons of the
+websites you visit”; sem ela, os pins usam iniciais.
+
+**Impacto no projeto:** `manifest.json`, popup de permissões, service worker,
+content script e documentação de privacidade.
+
+**Referências:**
+
+- https://developer.chrome.com/docs/extensions/how-to/ui/favicons
+- https://developer.chrome.com/docs/extensions/reference/permissions-list

@@ -136,12 +136,15 @@
 - **Arquivos modificados:** `manifest.json`, `src/model.js`, `src/background.js`,
   `src/content.js`, testes e documentação.
 - **Arquivos adicionados:** ícones PNG 16/32/48/128 px.
-- **Comportamento implementado:** favicon da aba é validado e armazenado; cada
-  pin exibe sua imagem com fallback para inicial. Um estilo temporário reserva
-  82 px à direita do layout e é removido quando a sidebar está oculta/desativada.
-- **Testes realizados:** 6 testes do modelo passaram, incluindo esquemas seguros
-  de favicon; JS, manifesto e `git diff --check` validados; pré-visualização
-  local confirmou conteúdo terminando antes da sidebar e exibição de favicon.
+- **Comportamento implementado:** ícones Chrome padrão foram adicionados; cada
+  pin consulta o recurso `_favicon/` e mantém a inicial como fallback. A
+  permissão `favicon` é opcional e solicitada no popup. Um estilo temporário
+  reserva 82 px à direita do layout e é removido quando a sidebar está
+  oculta/desativada.
+- **Testes realizados:** 7 testes Node passaram; JS, manifesto e
+  `git diff --check` validados; Chromium 156 carregou o manifesto e uma página
+  com CSP `img-src 'self'` confirmou que o canvas recebe o favicon 32×32 pela
+  API e o layout reserva 82 px antes da sidebar.
 - **Limites:** elementos `position: fixed` de alguns sites não consultam o
   tamanho do fluxo do documento e ainda podem se posicionar sob a sidebar.
-- **Próximos passos:** smoke test de APIs Chrome, abrir PR e mesclar.
+- **Próximos passos:** executar testes finais, PR e merge.

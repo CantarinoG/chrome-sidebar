@@ -61,10 +61,11 @@ O host usa `all: initial` inline para não herdar estilos do site visitado. Como
 estilos inline vencem a regra `:host` do Shadow DOM, a fonte precisa ser definida
 diretamente no elemento `.sidebar`, que está dentro do Shadow DOM.
 
-O favicon já fornecido pelo objeto `chrome.tabs.Tab` é mais confiável do que
-montar uma URL a partir do domínio. A validação aceita apenas HTTP(S) e
-`data:image`; se CSP impedir a imagem no content script, a inicial permanece
-como fallback.
+Uma página pode bloquear imagens externas por CSP mesmo quando o content script
+conhece seu favicon. A Chrome Favicon API (`_favicon/`) fornece os bytes pela
+origem da extensão; o service worker envia os bytes ao content script, que os
+desenha em um canvas. O uso requer a permissão opcional `favicon`. Se o usuário
+negar ou o Chrome não encontrar uma imagem, a inicial continua como fallback.
 
 Para a sidebar não cobrir o conteúdo normal, o content script injeta uma regra
 temporária de layout no elemento `html`. Ela reduz o espaço disponível e é

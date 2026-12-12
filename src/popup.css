@@ -49,6 +49,18 @@ button {
   width: 100%;
 }
 
+.secondary {
+  background: #45505d;
+}
+
+.secondary:hover {
+  filter: brightness(1.12);
+}
+
+.secondary[hidden] {
+  display: none;
+}
+
 button:disabled {
   cursor: wait;
   opacity: 0.65;
