@@ -34,3 +34,20 @@
   Chromium 156.0.8078.114 está instalado, portanto supera o mínimo planejado.
 - **Pendências:** implementar conteúdo da faixa, pins e operações de abas.
 - **Próximos passos:** validar scaffold e adicionar faixa com armazenamento.
+
+## 2026-12-12 — Modelo local de sites salvos
+
+- **Objetivo:** criar e validar o formato de dados para sites salvos e conectar
+  as operações de salvar, listar e remover ao armazenamento da extensão.
+- **Arquivos criados:** `src/model.js`, `tests/model.test.js`.
+- **Arquivos modificados:** `src/background.js`.
+- **Funcionalidades implementadas:** normalização/rejeição de URLs, rótulo com
+  fallback de hostname, deduplicação e remoção por ID; handlers de mensagens
+  persistem as entradas em `chrome.storage.local`.
+- **Problemas encontrados:** nenhum nos testes executados.
+- **Soluções aplicadas:** validação restrita a HTTP/HTTPS antes de persistir.
+- **Testes realizados:** `node --test tests/model.test.js` (5 passaram);
+  `node --check` nos scripts e validação JSON passaram.
+- **Pendências:** a interface da faixa e o ciclo Split View ainda não estão
+  ligados ao modelo.
+- **Próximos passos:** construir a faixa injetada com Shadow DOM.

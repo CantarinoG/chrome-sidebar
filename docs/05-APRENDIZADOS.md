@@ -44,11 +44,14 @@ navegador. O custo é exigir uma versão recente do Chrome.
 
 ## 6. O que deu certo?
 
-Ainda não avaliado — a implementação e os testes estão pendentes.
+`src/model.js` concentra validação de URL e operações da lista sem depender do
+Chrome. Isso permitiu executar cinco testes rápidos com `node:test` antes de
+validar a extensão inteira no navegador.
 
 ## 7. O que deu errado?
 
-Ainda não avaliado — não houve implementação até o momento.
+Nenhum problema nos testes do modelo até agora. O fluxo completo de extensão
+ainda precisa ser validado no Chrome.
 
 ## 8. O que estudar para implementar isso?
 

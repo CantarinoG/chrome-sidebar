@@ -27,6 +27,8 @@ flowchart LR
   da extensão reativam-no.
 - **`chrome.storage.local`:** mantém a lista de sites e metadados próprios da
   extensão.
+- **Modelo puro (`src/model.js`):** valida/normaliza URLs e aplica as operações
+  de lista; não depende de APIs do Chrome, por isso pode ser testado no Node.
 - **Chrome Tabs API:** cria, localiza, move, fixa/desafixa e observa abas.
 - **Chrome Split View API:** pareia duas abas reais e remove o pareamento sem
   fechar nenhuma delas.
