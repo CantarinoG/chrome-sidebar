@@ -151,3 +151,14 @@
 - **Limites:** elementos `position: fixed` de alguns sites não consultam o
   tamanho do fluxo do documento e ainda podem se posicionar sob a sidebar.
 - **Próximos passos:** executar testes finais, PR e merge.
+
+## 2026-12-12 — Alça de recolhimento sem faixa
+
+- **Objetivo:** deixar somente a seta de reabertura visível quando a sidebar
+  estiver recolhida.
+- **Arquivos modificados:** `src/content.js` e documentação visual.
+- **Comportamento implementado:** a faixa, fundo, borda e sombra desaparecem no
+  estado recolhido; permanece apenas a seta no centro. O gutter de 26 px continua
+  reservado para a página não ficar sob o controle.
+- **Testes realizados:** pré-visualização local confirmou que o gutter vai de
+  82 px a 26 px e a seta fica alinhada à borda direita.

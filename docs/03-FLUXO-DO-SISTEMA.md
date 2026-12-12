@@ -91,8 +91,8 @@ flowchart LR
 - Layout: quando visível, uma regra temporária reserva 82 px à direita no layout
   da página; ela é removida quando a faixa fica oculta ou desativada. Elementos
   posicionados diretamente em relação à viewport podem não acompanhar a redução.
-- Sidebar recolhida: mantém uma alça de 26 px para reabrir e reserva apenas esses
-  26 px no layout.
+- Sidebar recolhida: mostra somente uma seta transparente centralizada para
+  reabrir e reserva 26 px no layout para que o conteúdo não fique sob a seta.
 - Ícones: com a permissão `favicon`, o service worker consulta `_favicon/` com
   a URL salva; o content script desenha o PNG em canvas. Sem permissão ou sem
   resultado, a inicial fica visível.
