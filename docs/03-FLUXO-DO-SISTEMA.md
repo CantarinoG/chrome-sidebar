@@ -20,13 +20,16 @@ flowchart LR
 
 - **Ação/popup da extensão:** dá ao usuário uma ação explícita para habilitar o
   acesso aos sites e explica o estado da permissão.
-- **Content script:** injeta a faixa na página HTTP/HTTPS, lista entradas,
-  solicita salvar/remover/abrir e mostra o controle para fechar a divisão.
+- **Content script:** injeta uma sidebar vertical fixa e de altura total na
+  página HTTP/HTTPS, lista entradas, solicita salvar/remover/abrir e mostra o
+  controle para fechar a divisão. O Shadow DOM isola a aparência da página.
 - **Service worker:** único componente que orquestra permissões, armazenamento,
   abas e ciclo de vida do Split View. Não depende de permanecer ativo; eventos
   da extensão reativam-no.
 - **`chrome.storage.local`:** mantém a lista de sites e metadados próprios da
   extensão.
+- **Fonte Inter local:** arquivo WOFF2 empacotado com a extensão; evita pedidos
+  de fontes a terceiros e usa fallback do sistema para glifos não incluídos.
 - **Modelo puro (`src/model.js`):** valida/normaliza URLs e aplica as operações
   de lista; não depende de APIs do Chrome, por isso pode ser testado no Node.
 - **Chrome Tabs API:** cria, localiza, move, fixa/desafixa e observa abas.

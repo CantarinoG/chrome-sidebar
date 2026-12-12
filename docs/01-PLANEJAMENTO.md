@@ -70,6 +70,8 @@ nem seu estado de navegação.
 
 - Chrome Extension Manifest V3.
 - JavaScript nativo, HTML e CSS.
+- Tipografia Inter distribuída localmente sob SIL Open Font License; sem
+  requisições de fontes externas.
 - Content script: desenha e controla a faixa nas páginas permitidas.
 - Service worker: permissões, armazenamento, procura/criação/movimentação de
   abas e operações Split View.

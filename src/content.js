@@ -5,71 +5,275 @@
   const host = document.createElement("div");
   host.id = HOST_ID;
   host.style.cssText =
-    "all:initial;position:fixed;right:0;top:50%;z-index:2147483647;transform:translateY(-50%);";
+    "all:initial;position:fixed;inset:0 0 0 auto;width:82px;height:100vh;height:100dvh;z-index:2147483647;pointer-events:none;";
   const shadow = host.attachShadow({ mode: "closed" });
   shadow.innerHTML = `
     <style>
-      :host { all: initial; color: #f7f8fa; font: 13px/1.4 system-ui, sans-serif; }
+      @font-face {
+        font-family: Inter;
+        src: url("${chrome.runtime.getURL("src/assets/Inter-Latin.woff2")}") format("woff2");
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+      }
       * { box-sizing: border-box; }
-      .frame { display: flex; align-items: center; gap: 0; pointer-events: none; }
-      .rail { pointer-events: auto; width: 42px; padding: 6px 5px; border: 1px solid #39404b;
-        border-right: 0; border-radius: 12px 0 0 12px; background: #171a20;
-        box-shadow: 0 4px 18px #0005; display: flex; flex-direction: column; gap: 5px; }
-      .panel { pointer-events: auto; width: 220px; max-height: min(70vh, 460px); overflow: auto;
-        padding: 10px; border: 1px solid #39404b; border-right: 0; border-radius: 10px 0 0 10px;
-        background: #171a20; box-shadow: 0 4px 18px #0005; display: none; }
-      .frame.expanded .panel { display: block; }
+      .sidebar {
+        position: absolute;
+        inset: 0;
+        width: 82px;
+        height: 100%;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        font-size: 12px;
+        line-height: 1.35;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        padding: 14px 7px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        overflow: hidden;
+        pointer-events: auto;
+        color: #eef2f8;
+        background: linear-gradient(180deg, #111a2a 0%, #0c1320 100%);
+        border-left: 1px solid rgba(174, 190, 215, .16);
+        box-shadow: -8px 0 28px rgba(5, 12, 24, .18);
+      }
+      .brand {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(180, 199, 230, .2);
+        border-radius: 14px;
+        color: #f4f7ff;
+        background: linear-gradient(145deg, #31496e, #1d2d49);
+        box-shadow: inset 0 1px rgba(255,255,255,.12), 0 5px 14px rgba(0,0,0,.2);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: -.06em;
+      }
+      .section-label {
+        color: #75839a;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+      .sites {
+        width: 100%;
+        min-height: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #39475d transparent;
+      }
       button { color: inherit; font: inherit; }
-      .rail-button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px;
-        background: transparent; cursor: pointer; font-size: 16px; }
-      .rail-button:hover, .site:hover { background: #292e37; }
-      .heading { display: flex; justify-content: space-between; align-items: center;
-        margin: 0 0 8px; font-weight: 650; }
-      .sites { display: flex; flex-direction: column; gap: 4px; }
-      .site-row { display: flex; align-items: center; gap: 4px; }
-      .site { min-width: 0; flex: 1; display: flex; align-items: center; gap: 8px;
-        padding: 7px; border: 0; border-radius: 7px; background: transparent;
-        cursor: pointer; text-align: left; }
-      .site:disabled { cursor: default; opacity: .6; }
-      .badge { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center;
-        border-radius: 6px; color: #dce7ff; background: #354660; font-size: 11px; font-weight: 700; }
-      .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .remove { width: 25px; height: 25px; border: 0; border-radius: 6px;
-        background: transparent; color: #aeb5c0; cursor: pointer; }
-      .remove:hover { background: #3c2529; color: #ff9a9a; }
-      .empty, .toast { color: #aeb5c0; font-size: 12px; margin: 7px 2px; }
-      .save { width: 100%; margin-top: 9px; padding: 7px; border: 0; border-radius: 7px;
-        background: #4367ad; color: white; cursor: pointer; font-weight: 600; }
-      .save:hover { background: #5277bf; }
-      .save:disabled { cursor: default; opacity: .55; }
-      .close-split { width: 100%; margin-bottom: 8px; padding: 6px; border: 1px solid #515967;
-        border-radius: 7px; background: transparent; cursor: pointer; }
-      .close-split:hover { background: #292e37; }
-      .toast { min-height: 16px; }
+      .site-row {
+        position: relative;
+        width: 100%;
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: center;
+      }
+      .site {
+        width: 66px;
+        min-height: 64px;
+        padding: 7px 3px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      }
+      .site:hover, .site:focus-visible {
+        border-color: rgba(180, 199, 230, .14);
+        background: rgba(207, 221, 245, .09);
+        transform: translateY(-1px);
+        outline: none;
+      }
+      .badge {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        display: grid;
+        place-items: center;
+        border: 1px solid hsla(var(--badge-hue), 58%, 74%, .25);
+        border-radius: 11px;
+        color: hsl(var(--badge-hue), 86%, 88%);
+        background: linear-gradient(145deg,
+          hsl(var(--badge-hue), 42%, 31%), hsl(var(--badge-hue), 47%, 22%));
+        box-shadow: inset 0 1px rgba(255,255,255,.1), 0 3px 8px rgba(0,0,0,.13);
+        font-size: 13px;
+        font-weight: 720;
+      }
+      .label {
+        width: 100%;
+        max-height: 2.3em;
+        overflow: hidden;
+        color: #aebbd0;
+        font-size: 10px;
+        font-weight: 550;
+        line-height: 1.15;
+        text-align: center;
+        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .remove {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #43516a;
+        border-radius: 50%;
+        color: #dbe4f1;
+        background: #263349;
+        box-shadow: 0 2px 5px rgba(0,0,0,.28);
+        cursor: pointer;
+        font-size: 13px;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .12s ease;
+      }
+      .site-row:hover .remove, .remove:focus-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .remove:hover { border-color: #8b4c5d; color: #ffdbe1; background: #663543; }
+      .empty {
+        margin: 8px 2px;
+        color: #8998af;
+        font-size: 9px;
+        line-height: 1.4;
+        text-align: center;
+      }
+      .divider { width: 34px; height: 1px; flex: 0 0 1px; background: #29364a; }
+      .actions {
+        width: 100%;
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+      .action {
+        width: 66px;
+        min-height: 58px;
+        padding: 5px 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 1px solid transparent;
+        border-radius: 13px;
+        color: #aebbd0;
+        background: transparent;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease, color .15s ease;
+      }
+      .action:hover, .action:focus-visible {
+        border-color: rgba(180, 199, 230, .14);
+        color: #f4f7ff;
+        background: rgba(207, 221, 245, .09);
+        outline: none;
+      }
+      .action[hidden] { display: none; }
+      .action-icon {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #35435b;
+        border-radius: 10px;
+        color: #cedaf0;
+        background: #1a2639;
+        font-size: 20px;
+        font-weight: 400;
+        line-height: 1;
+      }
+      .save .action-icon {
+        border-color: rgba(107, 156, 237, .37);
+        color: #d8e6ff;
+        background: linear-gradient(145deg, #304b74, #233856);
+      }
+      .action-label { font-size: 10px; font-weight: 600; }
+      .action:disabled { cursor: default; opacity: .54; }
+      .toast {
+        position: absolute;
+        right: calc(100% + 10px);
+        bottom: 16px;
+        width: 220px;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid #394b65;
+        border-radius: 11px;
+        color: #eff4fd;
+        background: #172235;
+        box-shadow: 0 8px 24px rgba(0,0,0,.28);
+        font-size: 12px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(5px);
+        transition: opacity .15s ease, transform .15s ease;
+      }
+      .toast[data-visible="true"] { opacity: 1; transform: translateX(0); }
       @media (prefers-reduced-motion: no-preference) {
-        .panel { animation: appear .12s ease-out; }
-        @keyframes appear { from { opacity: 0; transform: translateX(5px); }
-          to { opacity: 1; transform: translateX(0); } }
+        .sidebar { animation: appear .18s ease-out; }
+        @keyframes appear {
+          from { opacity: 0; transform: translateX(8px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
       }
     </style>
-    <div class="frame">
-      <section class="panel" aria-label="Saved websites">
-        <div class="heading"><span>Saved websites</span></div>
-        <button class="close-split" type="button" hidden>Close side-by-side</button>
-        <div class="sites"></div>
-        <button class="save" type="button">＋ Save this page</button>
-        <p class="toast" role="status" aria-live="polite"></p>
-      </section>
-      <nav class="rail" aria-label="Chrome Sidebar">
-        <button class="rail-button toggle" type="button" aria-label="Show saved websites"
-          title="Show saved websites">☰</button>
-      </nav>
-    </div>
+    <aside class="sidebar" aria-label="Saved websites">
+      <div class="brand" title="Chrome Sidebar" aria-label="Chrome Sidebar">CS</div>
+      <div class="section-label">Pinned</div>
+      <div class="sites"></div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="actions">
+        <button class="action close-split" type="button" title="Close side-by-side"
+          aria-label="Close side-by-side" hidden>
+          <span class="action-icon" aria-hidden="true">⧉</span>
+          <span class="action-label">Close</span>
+        </button>
+        <button class="action save" type="button" title="Save this page"
+          aria-label="Save this page">
+          <span class="action-icon save-icon" aria-hidden="true">＋</span>
+          <span class="action-label save-label">Save</span>
+        </button>
+      </div>
+      <p class="toast" role="status" aria-live="polite"></p>
+    </aside>
   `;
 
-  const frame = shadow.querySelector(".frame");
   const sitesElement = shadow.querySelector(".sites");
   const saveButton = shadow.querySelector(".save");
+  const saveIcon = shadow.querySelector(".save-icon");
+  const saveLabel = shadow.querySelector(".save-label");
   const closeButton = shadow.querySelector(".close-split");
   const toast = shadow.querySelector(".toast");
   let currentState;
@@ -77,9 +281,11 @@
 
   function notify(text) {
     toast.textContent = text;
+    toast.dataset.visible = "true";
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.textContent = "";
+      toast.dataset.visible = "false";
     }, 3500);
   }
 
@@ -124,6 +330,11 @@
       badge.className = "badge";
       badge.setAttribute("aria-hidden", "true");
       badge.textContent = site.title.trim().slice(0, 1).toUpperCase() || "↗";
+      let hue = 0;
+      for (const character of site.url) {
+        hue = (hue * 31 + character.charCodeAt(0)) % 360;
+      }
+      badge.style.setProperty("--badge-hue", hue);
       const label = document.createElement("span");
       label.className = "label";
       label.textContent = site.title;
@@ -148,13 +359,11 @@
     const currentUrl = state.currentUrl;
     const alreadySaved = state.sites.some((site) => site.url === currentUrl);
     saveButton.disabled = !/^https?:\/\//i.test(currentUrl) || alreadySaved;
-    saveButton.textContent = alreadySaved ? "✓ Page saved" : "＋ Save this page";
+    saveButton.title = alreadySaved ? "This page is already saved" : "Save this page";
+    saveButton.setAttribute("aria-label", saveButton.title);
+    saveIcon.textContent = alreadySaved ? "✓" : "＋";
+    saveLabel.textContent = alreadySaved ? "Saved" : "Save";
   }
-
-  shadow.querySelector(".toggle").addEventListener("click", () => {
-    const expanded = frame.classList.toggle("expanded");
-    shadow.querySelector(".toggle").setAttribute("aria-expanded", String(expanded));
-  });
 
   saveButton.addEventListener("click", () => {
     void send("SAVE_CURRENT_PAGE");

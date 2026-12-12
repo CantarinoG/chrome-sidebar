@@ -87,3 +87,28 @@
 - **Pendências:** validação visual e do consentimento de host em Chrome com UI;
   testar páginas restritas e abas em grupos diferentes.
 - **Próximos passos:** revisão geral, teste final, criar PR e mesclar a branch.
+
+## 2026-12-12 — Redesign da sidebar
+
+- **Objetivo:** trocar o botão flutuante/flyout por uma sidebar vertical real e
+  adotar uma fonte moderna e consistente.
+- **Arquivos modificados:** `src/content.js`, `src/popup.css`, `manifest.json`,
+  `README.md` e documentação arquitetural.
+- **Arquivos adicionados:** `src/assets/Inter-Latin.woff2` e `src/assets/OFL.txt`.
+- **Funcionalidades/visual implementados:** faixa fixa de altura total na borda
+  direita; lista vertical de pins sempre visível; ícones com cores derivadas do
+  URL; remover no hover/foco; ações Save/Close no rodapé; mensagens de estado
+  fora da faixa; Inter local para sidebar e popup.
+- **Problemas encontrados:** Inter não estava instalada no ambiente, então a
+  declaração CSS anterior caía para uma fonte genérica.
+- **Soluções aplicadas:** incluída a fonte WOFF2 latina e sua licença; o
+  manifesto expõe somente esse arquivo para páginas HTTP/HTTPS, sem fontes
+  externas. A revisão também identificou que `all: initial` inline no host
+  impedia a fonte declarada em `:host` de ser herdada; a família foi aplicada
+  diretamente à sidebar.
+- **Testes realizados:** validação sintática de JS/manifesto; screenshot local de
+  pré-visualização com pins de exemplo confirmou a faixa de altura total à
+  direita sem abrir um flyout.
+- **Pendências:** validar interação visual na janela Chrome real após conceder
+  acesso aos sites.
+- **Próximos passos:** revisão final, testes e PR com merge preservando commits.

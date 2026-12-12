@@ -118,3 +118,44 @@ que o Chrome não garante ao ID de aba.
 poderá ser necessário abrir uma nova aba a partir da URL salva.  
 **Impacto no projeto:** Formato de armazenamento, recuperação de abas e
 documentação de limites.
+
+## ADR-005 — Sidebar vertical persistente e fonte local
+
+**Status:** Aprovada
+**Data:** 2026-12-12
+
+**Problema:** A primeira versão mostrava um botão flutuante com uma lista em
+flyout, que não parecia uma sidebar nem mantinha os sites visíveis. A fonte
+dependia apenas de fallbacks do sistema.
+
+**Alternativas consideradas:**
+
+- Manter o botão flutuante e ajustar apenas cores/tamanhos: não atende ao pedido
+  de uma faixa vertical com os sites sempre visíveis.
+- Sidebar de altura total com ícones e rótulos, além de tipografia local: mantém
+  o acesso direto e a apresentação consistente em diferentes sistemas.
+- Fonte hospedada remotamente: pode falhar offline e cria requisições externas.
+
+**Decisão escolhida:** Mostrar uma sidebar vertical fixa, de altura total, no
+lado direito, com itens salvos em lista e ações no rodapé. Distribuir Inter
+localmente em WOFF2 sob a SIL Open Font License.
+
+**Responsável pela decisão:** Usuário solicitou uma sidebar/strip real e uma
+fonte mais moderna; detalhes visuais são uma implementação operacional.
+
+**Justificativa:** Os pins ficam visíveis sem abrir um menu e a tipografia fica
+consistente sem depender de uma rede ou fonte já instalada.
+
+**Consequências positivas:** Apresentação consistente e acesso direto aos sites;
+sem requests de fontes externas.
+
+**Consequências negativas:** A sidebar cobre uma faixa de 82 px da página; o
+arquivo de fonte e sua licença passam a fazer parte do pacote.
+
+**Impacto no projeto:** `src/content.js`, `src/popup.css`, `manifest.json` e
+`src/assets`.
+
+**Referências:**
+
+- https://fonts.google.com/specimen/Inter
+- https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt
