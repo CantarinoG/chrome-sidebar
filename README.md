@@ -20,5 +20,19 @@ This is a Manifest V3 extension with no build step or third-party runtime
 dependencies. Load the repository directory as an unpacked extension from
 `chrome://extensions` in a compatible Chrome build.
 
+1. Turn on **Developer mode** on `chrome://extensions`.
+2. Choose **Load unpacked** and select this repository directory.
+3. Click the extension icon, choose **Enable on all websites**, and approve
+   Chrome's optional site-access prompt.
+4. On a supported website, expand the rail and choose **Save this page**. Select
+   a saved site to open it side-by-side. The rail moves to the companion page;
+   closing the split leaves its tab open and restores its pinned status.
+
+Run the pure logic tests with:
+
+```sh
+node --test tests/*.test.js
+```
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch, atomic commit, and pull
 request workflow.

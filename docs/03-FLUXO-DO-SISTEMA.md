@@ -53,14 +53,17 @@ flowchart LR
 1. O usuário escolhe uma entrada salva.
 2. O service worker encontra a aba auxiliar viva ou cria uma com a URL salva.
 3. Se a aba auxiliar estava fixada, remove temporariamente a fixação.
-4. Move as abas para posições adjacentes e cria o Split View.
-5. A faixa é exibida na página auxiliar; a instância na página principal é
+4. Garante que ambas tenham o mesmo grupo: se apenas uma estiver em um grupo,
+   coloca a outra temporariamente nesse grupo; se estiverem em grupos distintos,
+   recusa a operação sem alterar abas.
+5. Move as abas para posições adjacentes e cria o Split View.
+6. A faixa é exibida na página auxiliar; a instância na página principal é
    ocultada.
-6. Quando o usuário fecha a divisão (pela faixa ou pela interface do Chrome), o
+7. Quando o usuário fecha a divisão (pela faixa ou pela interface do Chrome), o
    service worker detecta que o par deixou de estar dividido.
-7. A aba auxiliar continua aberta e é fixada novamente; a faixa reaparece na
+8. A aba auxiliar continua aberta e é fixada novamente; a faixa reaparece na
    página principal.
-8. Na próxima abertura, o service worker reutiliza a mesma aba enquanto ela
+9. Na próxima abertura, o service worker reutiliza a mesma aba enquanto ela
    existir.
 
 ## Persistência e erros

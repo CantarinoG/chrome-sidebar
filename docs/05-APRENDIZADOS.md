@@ -45,13 +45,24 @@ navegador. O custo é exigir uma versão recente do Chrome.
 ## 6. O que deu certo?
 
 `src/model.js` concentra validação de URL e operações da lista sem depender do
-Chrome. Isso permitiu executar cinco testes rápidos com `node:test` antes de
-validar a extensão inteira no navegador.
+Chrome. Isso permitiu executar cinco testes rápidos com `node:test`.
+
+O ciclo de abas também foi exercitado no Chromium 156 real: o Chrome criou o
+Split View, manteve as duas páginas como abas, deixou ambas temporariamente não
+fixadas e, ao desfazer o split, a extensão restaurou a fixação original. A
+mesma aba auxiliar foi reutilizada na abertura seguinte.
 
 ## 7. O que deu errado?
 
-Nenhum problema nos testes do modelo até agora. O fluxo completo de extensão
-ainda precisa ser validado no Chrome.
+Durante o primeiro teste de agrupamento, o código tentou ler
+`chrome.tabGroups.TAB_GROUP_ID_NONE`, mas `chrome.tabGroups` não estava exposto
+sem pedir a permissão adicional. A API Tabs já retorna `groupId` como `-1` para
+abas sem grupo; usar esse sentinel evitou uma permissão desnecessária.
+
+Também descobrimos que desagrupar um grupo com apenas uma aba o elimina. Em vez
+de perder o grupo do usuário, a extensão temporariamente inclui a outra aba no
+mesmo grupo e desfaz essa alteração ao fechar a divisão. Duas abas em grupos
+diferentes são recusadas sem alterações.
 
 ## 8. O que estudar para implementar isso?
 
@@ -60,6 +71,7 @@ ainda precisa ser validado no Chrome.
 - Permissões de host e consentimento.
 - Eventos e estados de `chrome.tabs`.
 - APIs assíncronas e recuperação de estado.
+- Testes de extensões com Chrome real e contexto de service worker.
 
 ## 9. Uso em projetos reais
 
