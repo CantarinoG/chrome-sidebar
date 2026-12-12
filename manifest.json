@@ -4,6 +4,12 @@
   "version": "0.1.0",
   "description": "Keep saved websites open beside the page you're reading.",
   "minimum_chrome_version": "155",
+  "icons": {
+    "16": "src/assets/icon16.png",
+    "32": "src/assets/icon32.png",
+    "48": "src/assets/icon48.png",
+    "128": "src/assets/icon128.png"
+  },
   "permissions": [
     "storage",
     "scripting"
@@ -28,6 +34,10 @@
   },
   "action": {
     "default_title": "Chrome Sidebar",
-    "default_popup": "src/popup.html"
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "src/assets/icon16.png",
+      "32": "src/assets/icon32.png"
+    }
   }
 }

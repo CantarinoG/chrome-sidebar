@@ -45,6 +45,7 @@ nem seu estado de navegação.
 - Armazenar a lista de sites salvos localmente, sem servidor ou conta.
 - Pedir somente as permissões necessárias e explicar o acesso amplo a sites.
 - Não carregar os sites salvos em iframes.
+- Manter o conteúdo normal da página fora da faixa de 82 px ocupada pela sidebar.
 - Não injetar a faixa em páginas internas/restritas do Chrome.
 - Manter a implementação pequena, compreensível e sem dependências de runtime.
 
@@ -72,6 +73,8 @@ nem seu estado de navegação.
 - JavaScript nativo, HTML e CSS.
 - Tipografia Inter distribuída localmente sob SIL Open Font License; sem
   requisições de fontes externas.
+- Favicon real da aba salvo como metadado do pin, com fallback para inicial
+  quando o site não fornece um ícone utilizável.
 - Content script: desenha e controla a faixa nas páginas permitidas.
 - Service worker: permissões, armazenamento, procura/criação/movimentação de
   abas e operações Split View.
@@ -111,6 +114,8 @@ nem seu estado de navegação.
 ## Riscos e limites conhecidos
 
 - O Split View programático requer Chrome 155+.
+- Alguns componentes `position: fixed` de sites podem continuar ancorados à
+  viewport, embora o layout normal tenha sua largura reduzida pela sidebar.
 - A concessão de acesso a todos os sites é ampla e deliberadamente opcional.
 - Sites restritos pelo navegador não permitem a faixa.
 - O Chrome exige estados de fixação iguais dentro de uma divisão. A fixação

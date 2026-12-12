@@ -1,12 +1,40 @@
 (() => {
   const HOST_ID = "chrome-sidebar-extension-root";
+  const SIDEBAR_WIDTH = 82;
   if (document.getElementById(HOST_ID)) return;
 
   const host = document.createElement("div");
   host.id = HOST_ID;
   host.style.cssText =
-    "all:initial;position:fixed;inset:0 0 0 auto;width:82px;height:100vh;height:100dvh;z-index:2147483647;pointer-events:none;";
+    `all:initial;position:fixed;inset:0 0 0 auto;width:${SIDEBAR_WIDTH}px;height:100vh;height:100dvh;z-index:2147483647;pointer-events:none;`;
   const shadow = host.attachShadow({ mode: "closed" });
+  let layoutReservation;
+
+  function setLayoutReserved(reserved) {
+    if (reserved) {
+      if (!layoutReservation) {
+        layoutReservation = document.createElement("style");
+        layoutReservation.id = `${HOST_ID}-layout`;
+        layoutReservation.textContent = `
+          html {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            padding-right: ${SIDEBAR_WIDTH}px !important;
+          }
+          html body {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+        `;
+        (document.head || document.documentElement).append(layoutReservation);
+      }
+    } else {
+      layoutReservation?.remove();
+      layoutReservation = undefined;
+    }
+  }
+
   shadow.innerHTML = `
     <style>
       @font-face {
@@ -20,7 +48,7 @@
       .sidebar {
         position: absolute;
         inset: 0;
-        width: 82px;
+        width: ${SIDEBAR_WIDTH}px;
         height: 100%;
         min-height: 100vh;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -41,21 +69,6 @@
         background: linear-gradient(180deg, #111a2a 0%, #0c1320 100%);
         border-left: 1px solid rgba(174, 190, 215, .16);
         box-shadow: -8px 0 28px rgba(5, 12, 24, .18);
-      }
-      .brand {
-        width: 42px;
-        height: 42px;
-        flex: 0 0 42px;
-        display: grid;
-        place-items: center;
-        border: 1px solid rgba(180, 199, 230, .2);
-        border-radius: 14px;
-        color: #f4f7ff;
-        background: linear-gradient(145deg, #31496e, #1d2d49);
-        box-shadow: inset 0 1px rgba(255,255,255,.12), 0 5px 14px rgba(0,0,0,.2);
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: -.06em;
       }
       .section-label {
         color: #75839a;
@@ -108,6 +121,7 @@
         outline: none;
       }
       .badge {
+        position: relative;
         width: 34px;
         height: 34px;
         flex: 0 0 34px;
@@ -122,6 +136,19 @@
         font-size: 13px;
         font-weight: 720;
       }
+      .badge .fallback { transition: opacity .12s ease; }
+      .badge.has-favicon .fallback { opacity: 0; }
+      .favicon {
+        position: absolute;
+        inset: 0;
+        width: 23px;
+        height: 23px;
+        margin: auto;
+        display: none;
+        border-radius: 5px;
+        object-fit: contain;
+      }
+      .badge.has-favicon .favicon { display: block; }
       .label {
         width: 100%;
         max-height: 2.3em;
@@ -250,7 +277,6 @@
       }
     </style>
     <aside class="sidebar" aria-label="Saved websites">
-      <div class="brand" title="Chrome Sidebar" aria-label="Chrome Sidebar">CS</div>
       <div class="section-label">Pinned</div>
       <div class="sites"></div>
       <div class="divider" aria-hidden="true"></div>
@@ -308,6 +334,7 @@
     if (!state) return;
     currentState = state;
     host.hidden = state.splitRole === "host";
+    setLayoutReserved(!host.hidden);
     closeButton.hidden = state.splitRole !== "companion";
 
     sitesElement.replaceChildren();
@@ -329,7 +356,25 @@
       const badge = document.createElement("span");
       badge.className = "badge";
       badge.setAttribute("aria-hidden", "true");
-      badge.textContent = site.title.trim().slice(0, 1).toUpperCase() || "↗";
+      const fallback = document.createElement("span");
+      fallback.className = "fallback";
+      fallback.textContent = site.title.trim().slice(0, 1).toUpperCase() || "↗";
+      badge.append(fallback);
+      if (site.faviconUrl && /^(https?:\/\/|data:image\/)/i.test(site.faviconUrl)) {
+        const favicon = document.createElement("img");
+        favicon.className = "favicon";
+        favicon.alt = "";
+        favicon.decoding = "async";
+        favicon.loading = "lazy";
+        favicon.src = site.faviconUrl;
+        favicon.addEventListener(
+          "load",
+          () => badge.classList.add("has-favicon"),
+          { once: true },
+        );
+        favicon.addEventListener("error", () => favicon.remove(), { once: true });
+        badge.append(favicon);
+      }
       let hue = 0;
       for (const character of site.url) {
         hue = (hue * 31 + character.charCodeAt(0)) % 360;
@@ -375,9 +420,13 @@
 
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type === "RENDER_STATE") render(message.state);
-    if (message?.type === "DISABLE_RAIL") host.remove();
+    if (message?.type === "DISABLE_RAIL") {
+      setLayoutReserved(false);
+      host.remove();
+    }
   });
 
+  setLayoutReserved(true);
   document.documentElement.append(host);
   void send("GET_STATE").then((result) => {
     if (result?.state) render(result.state);

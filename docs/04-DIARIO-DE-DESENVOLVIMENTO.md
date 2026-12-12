@@ -128,3 +128,20 @@
   passaram.
 - **Pendências:** nenhuma para esta alteração.
 - **Próximos passos:** abrir PR, aguardar checks e mesclar preservando o commit.
+
+## 2026-12-12 — Ícone da extensão, favicons e layout sem sobreposição
+
+- **Objetivo:** adicionar identidade visual à extensão, identificar pins pelos
+  favicons reais e não cobrir o fluxo de conteúdo normal das páginas.
+- **Arquivos modificados:** `manifest.json`, `src/model.js`, `src/background.js`,
+  `src/content.js`, testes e documentação.
+- **Arquivos adicionados:** ícones PNG 16/32/48/128 px.
+- **Comportamento implementado:** favicon da aba é validado e armazenado; cada
+  pin exibe sua imagem com fallback para inicial. Um estilo temporário reserva
+  82 px à direita do layout e é removido quando a sidebar está oculta/desativada.
+- **Testes realizados:** 6 testes do modelo passaram, incluindo esquemas seguros
+  de favicon; JS, manifesto e `git diff --check` validados; pré-visualização
+  local confirmou conteúdo terminando antes da sidebar e exibição de favicon.
+- **Limites:** elementos `position: fixed` de alguns sites não consultam o
+  tamanho do fluxo do documento e ainda podem se posicionar sob a sidebar.
+- **Próximos passos:** smoke test de APIs Chrome, abrir PR e mesclar.
