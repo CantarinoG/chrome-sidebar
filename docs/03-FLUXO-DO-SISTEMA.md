@@ -21,7 +21,8 @@ flowchart LR
 - **Ação/popup da extensão:** dá ao usuário uma ação explícita para habilitar o
   acesso aos sites e explica o estado da permissão.
 - **Content script:** injeta uma sidebar vertical fixa e de altura total na
-  página HTTP/HTTPS, reserva sua largura no layout, lista entradas, solicita
+  página HTTP/HTTPS, reserva sua largura no layout, permite recolher/mostrar a
+  sidebar, lista entradas, solicita
   salvar/remover/abrir e mostra o controle para fechar a divisão. O Shadow DOM
   isola a aparência da página.
 - **Service worker:** único componente que orquestra permissões, armazenamento,
@@ -90,6 +91,8 @@ flowchart LR
 - Layout: quando visível, uma regra temporária reserva 82 px à direita no layout
   da página; ela é removida quando a faixa fica oculta ou desativada. Elementos
   posicionados diretamente em relação à viewport podem não acompanhar a redução.
+- Sidebar recolhida: mantém uma alça de 26 px para reabrir e reserva apenas esses
+  26 px no layout.
 - Ícones: com a permissão `favicon`, o service worker consulta `_favicon/` com
   a URL salva; o content script desenha o PNG em canvas. Sem permissão ou sem
   resultado, a inicial fica visível.

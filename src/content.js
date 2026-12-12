@@ -1,7 +1,8 @@
 (() => {
   const HOST_ID = "chrome-sidebar-extension-root";
   const SIDEBAR_WIDTH = 82;
-  const UI_VERSION = "2";
+  const COLLAPSED_WIDTH = 26;
+  const UI_VERSION = "3";
   const existingHost = document.getElementById(HOST_ID);
   if (existingHost?.dataset.sidebarVersion === UI_VERSION) return;
   existingHost?.remove();
@@ -15,25 +16,25 @@
   const shadow = host.attachShadow({ mode: "closed" });
   let layoutReservation;
 
-  function setLayoutReserved(reserved) {
-    if (reserved) {
+  function setLayoutReserved(width) {
+    if (width > 0) {
       if (!layoutReservation) {
         layoutReservation = document.createElement("style");
         layoutReservation.id = `${HOST_ID}-layout`;
-        layoutReservation.textContent = `
-          html {
-            box-sizing: border-box !important;
-            width: 100% !important;
-            padding-right: ${SIDEBAR_WIDTH}px !important;
-          }
-          html body {
-            box-sizing: border-box !important;
-            width: 100% !important;
-            max-width: 100% !important;
-          }
-        `;
         (document.head || document.documentElement).append(layoutReservation);
       }
+      layoutReservation.textContent = `
+        html {
+          box-sizing: border-box !important;
+          width: 100% !important;
+          padding-right: ${width}px !important;
+        }
+        html body {
+          box-sizing: border-box !important;
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+      `;
     } else {
       layoutReservation?.remove();
       layoutReservation = undefined;
@@ -75,6 +76,15 @@
         border-left: 1px solid rgba(174, 190, 215, .16);
         box-shadow: -8px 0 28px rgba(5, 12, 24, .18);
       }
+      .sidebar-header {
+        width: 100%;
+        min-height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2px;
+        padding: 0 3px;
+      }
       .section-label {
         color: #75839a;
         font-size: 9px;
@@ -82,6 +92,60 @@
         letter-spacing: .16em;
         text-transform: uppercase;
       }
+      .sidebar-toggle {
+        width: 23px;
+        height: 23px;
+        flex: 0 0 23px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #34435a;
+        border-radius: 7px;
+        color: #aebbd0;
+        background: #182438;
+        cursor: pointer;
+      }
+      .sidebar-toggle:hover, .reopen-sidebar:hover {
+        color: #f4f7ff;
+        background: #263852;
+      }
+      .sidebar-toggle svg, .reopen-sidebar svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .reopen-sidebar {
+        width: 22px;
+        min-height: 54px;
+        margin: auto 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 1px solid #34435a;
+        border-radius: 9px;
+        color: #c4d1e4;
+        background: #182438;
+        cursor: pointer;
+      }
+      .sidebar-toggle[hidden], .reopen-sidebar[hidden] { display: none; }
+      .sidebar.is-collapsed {
+        left: auto;
+        right: 0;
+        width: ${COLLAPSED_WIDTH}px;
+        padding: 8px 2px;
+        gap: 0;
+        justify-content: center;
+      }
+      .sidebar.is-collapsed .sidebar-header,
+      .sidebar.is-collapsed .sites,
+      .sidebar.is-collapsed .divider,
+      .sidebar.is-collapsed .actions { display: none; }
+      .sidebar.is-collapsed .reopen-sidebar { display: flex; }
       .sites {
         width: 100%;
         min-height: 0;
@@ -195,6 +259,14 @@
         pointer-events: auto;
       }
       .remove:hover { border-color: #8b4c5d; color: #ffdbe1; background: #663543; }
+      .remove svg {
+        width: 11px;
+        height: 11px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
       .empty {
         margin: 8px 2px;
         color: #8998af;
@@ -247,6 +319,15 @@
         font-weight: 400;
         line-height: 1;
       }
+      .action-icon svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       .save .action-icon {
         border-color: rgba(107, 156, 237, .37);
         color: #d8e6ff;
@@ -281,14 +362,36 @@
         }
       }
     </style>
-    <aside class="sidebar" aria-label="Saved websites">
-      <div class="section-label">Pinned</div>
+    <aside class="sidebar" id="saved-sites-sidebar" aria-label="Saved websites">
+      <div class="sidebar-header">
+        <div class="section-label">Pinned</div>
+        <button class="sidebar-toggle" type="button" title="Hide sidebar"
+          aria-label="Hide sidebar" aria-controls="saved-sites-sidebar"
+          aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+      <button class="reopen-sidebar" type="button" title="Show sidebar"
+        aria-label="Show sidebar" aria-controls="saved-sites-sidebar"
+        aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 5-7 7 7 7"></path>
+        </svg>
+      </button>
       <div class="sites"></div>
       <div class="divider" aria-hidden="true"></div>
       <div class="actions">
         <button class="action close-split" type="button" title="Close side-by-side"
           aria-label="Close side-by-side" hidden>
-          <span class="action-icon" aria-hidden="true">⧉</span>
+          <span class="action-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="M12 5v14"></path>
+              <path d="m15 9 4 4m0-4-4 4"></path>
+            </svg>
+          </span>
           <span class="action-label">Close</span>
         </button>
         <button class="action save" type="button" title="Save this page"
@@ -301,6 +404,9 @@
     </aside>
   `;
 
+  const sidebar = shadow.querySelector(".sidebar");
+  const sidebarToggle = shadow.querySelector(".sidebar-toggle");
+  const reopenSidebar = shadow.querySelector(".reopen-sidebar");
   const sitesElement = shadow.querySelector(".sites");
   const saveButton = shadow.querySelector(".save");
   const saveIcon = shadow.querySelector(".save-icon");
@@ -310,6 +416,27 @@
   const faviconCache = new Map();
   let currentState;
   let toastTimer;
+
+  function updateLayoutReservation() {
+    if (host.hidden) {
+      setLayoutReserved(0);
+      return;
+    }
+    setLayoutReserved(
+      sidebar.classList.contains("is-collapsed")
+        ? COLLAPSED_WIDTH
+        : SIDEBAR_WIDTH,
+    );
+  }
+
+  function setCollapsed(collapsed) {
+    sidebar.classList.toggle("is-collapsed", collapsed);
+    sidebarToggle.hidden = collapsed;
+    reopenSidebar.hidden = !collapsed;
+    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    reopenSidebar.setAttribute("aria-expanded", String(!collapsed));
+    updateLayoutReservation();
+  }
 
   function notify(text) {
     toast.textContent = text;
@@ -381,7 +508,7 @@
     if (!state) return;
     currentState = state;
     host.hidden = state.splitRole === "host";
-    setLayoutReserved(!host.hidden);
+    updateLayoutReservation();
     closeButton.hidden = state.splitRole !== "companion";
 
     sitesElement.replaceChildren();
@@ -424,9 +551,10 @@
       const remove = document.createElement("button");
       remove.className = "remove";
       remove.type = "button";
-      remove.textContent = "×";
       remove.title = `Remove ${site.title}`;
       remove.setAttribute("aria-label", `Remove ${site.title}`);
+      remove.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>';
       remove.addEventListener("click", () => {
         void send("REMOVE_SAVED_SITE", { id: site.id });
       });
@@ -451,15 +579,18 @@
     void send("CLOSE_SPLIT");
   });
 
+  sidebarToggle.addEventListener("click", () => setCollapsed(true));
+  reopenSidebar.addEventListener("click", () => setCollapsed(false));
+
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type === "RENDER_STATE") render(message.state);
     if (message?.type === "DISABLE_RAIL") {
-      setLayoutReserved(false);
+      setLayoutReserved(0);
       host.remove();
     }
   });
 
-  setLayoutReserved(true);
+  setLayoutReserved(SIDEBAR_WIDTH);
   document.documentElement.append(host);
   void send("GET_STATE").then((result) => {
     if (result?.state) render(result.state);

@@ -140,11 +140,14 @@
   pin consulta o recurso `_favicon/` e mantém a inicial como fallback. A
   permissão `favicon` é opcional e solicitada no popup. Um estilo temporário
   reserva 82 px à direita do layout e é removido quando a sidebar está
-  oculta/desativada.
+  oculta/desativada. O chevron recolhe a barra para uma alça de 26 px e ajusta
+  a largura reservada; o controle de fechar Split View e a remoção dos pins
+  usam SVGs explícitos em vez de glifos de fonte.
 - **Testes realizados:** 7 testes Node passaram; JS, manifesto e
   `git diff --check` validados; Chromium 156 carregou o manifesto e uma página
   com CSP `img-src 'self'` confirmou que o canvas recebe o favicon 32×32 pela
-  API e o layout reserva 82 px antes da sidebar.
+  API e o layout reserva 82 px antes da sidebar. O preview também confirmou
+  toggle 82 px ↔ 26 px, com a alça encostada à borda e o conteúdo refluindo.
 - **Limites:** elementos `position: fixed` de alguns sites não consultam o
   tamanho do fluxo do documento e ainda podem se posicionar sob a sidebar.
 - **Próximos passos:** executar testes finais, PR e merge.

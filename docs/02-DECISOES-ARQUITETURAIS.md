@@ -137,8 +137,9 @@ dependia apenas de fallbacks do sistema.
 - Fonte hospedada remotamente: pode falhar offline e cria requisições externas.
 
 **Decisão escolhida:** Mostrar uma sidebar vertical fixa, de altura total, no
-lado direito, com itens salvos em lista e ações no rodapé. Distribuir Inter
-localmente em WOFF2 sob a SIL Open Font License.
+lado direito, com itens salvos em lista e ações no rodapé. Permitir recolhê-la
+para uma alça de reabertura de 26 px. Distribuir Inter localmente em WOFF2 sob a
+SIL Open Font License.
 
 **Responsável pela decisão:** Usuário solicitou uma sidebar/strip real e uma
 fonte mais moderna; detalhes visuais são uma implementação operacional.
