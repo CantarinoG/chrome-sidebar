@@ -61,6 +61,11 @@ O host usa `all: initial` inline para não herdar estilos do site visitado. Como
 estilos inline vencem a regra `:host` do Shadow DOM, a fonte precisa ser definida
 diretamente no elemento `.sidebar`, que está dentro do Shadow DOM.
 
+Ao desfazer um Split View, chamar `chrome.tabs.unsplit()` apenas separa as abas;
+não garante qual delas ficará selecionada. Por isso o service worker ativa
+explicitamente a aba original depois de restaurar a pinagem, sem fechar a aba
+auxiliar.
+
 ## 7. O que deu errado?
 
 Durante o primeiro teste de agrupamento, o código tentou ler
