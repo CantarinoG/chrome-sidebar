@@ -21,8 +21,9 @@ flowchart LR
 - **Ação/popup da extensão:** dá ao usuário uma ação explícita para habilitar o
   acesso aos sites e explica o estado da permissão.
 - **Content script:** injeta uma sidebar vertical fixa e de altura total na
-  página HTTP/HTTPS, lista entradas, solicita salvar/remover/abrir e mostra o
-  controle para fechar a divisão. O Shadow DOM isola a aparência da página.
+  página HTTP/HTTPS, reserva sua largura no layout, lista entradas, solicita
+  salvar/remover/abrir e mostra o controle para fechar a divisão. O Shadow DOM
+  isola a aparência da página.
 - **Service worker:** único componente que orquestra permissões, armazenamento,
   abas e ciclo de vida do Split View. Não depende de permanecer ativo; eventos
   da extensão reativam-no.
@@ -47,7 +48,8 @@ flowchart LR
 ## Fluxo: salvar página
 
 1. Usuário escolhe “salvar página atual” na faixa.
-2. Content script envia URL/título à extensão.
+2. O service worker usa URL, título e favicon da aba remetente (não valores
+   enviados pela página).
 3. O service worker valida e grava uma entrada em `chrome.storage.local`.
 4. A lista atualizada é enviada à faixa.
 
@@ -80,3 +82,6 @@ flowchart LR
 - Permissão negada ou retirada: não injetar; mostrar como habilitar acesso pela
   ação da extensão.
 - Página restrita pelo Chrome: faixa ausente, sem tentar contornar a restrição.
+- Layout: quando visível, uma regra temporária reserva 82 px à direita no layout
+  da página; ela é removida quando a faixa fica oculta ou desativada. Elementos
+  posicionados diretamente em relação à viewport podem não acompanhar a redução.

@@ -159,3 +159,43 @@ arquivo de fonte e sua licença passam a fazer parte do pacote.
 
 - https://fonts.google.com/specimen/Inter
 - https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt
+
+## ADR-006 — Ícone visual, favicons reais e largura reservada no layout
+
+**Status:** Aprovada
+**Data:** 2026-12-12
+
+**Problema:** Iniciais genéricas tornam os pins difíceis de reconhecer, e a
+sidebar fixa por cima da página pode encobrir conteúdo.
+
+**Alternativas consideradas:**
+
+- Manter iniciais e o overlay atual: simples, mas não satisfaz a identificação
+  nem evita a sobreposição visual.
+- Usar `favIconUrl` da aba remetente e reservar largura no layout raiz: mostra o
+  ícone já conhecido pelo Chrome e reflowa o conteúdo normal da página.
+- Buscar um favicon por serviço externo: adicionaria dependência e compartilharia
+  navegação com terceiros.
+
+**Decisão escolhida:** Distribuir ícones PNG da extensão nos tamanhos padrão.
+Armazenar somente favicon HTTP/HTTPS ou `data:image` fornecido pelo Chrome;
+exibir a inicial se a imagem falhar. Enquanto a sidebar estiver visível,
+reservar 82 px no lado direito da área de layout da página e remover a regra ao
+ocultá-la.
+
+**Responsável pela decisão:** Usuário solicitou ícones reais e que o conteúdo da
+página não ficasse coberto.
+
+**Justificativa:** O browser já conhece o favicon, sem consulta a serviços
+externos; reduzir a largura disponível faz o layout normal fluir ao lado da
+sidebar.
+
+**Consequências positivas:** Pins reconhecíveis e menos conteúdo sob a sidebar.
+
+**Consequências negativas:** Elementos `position: fixed` que usam diretamente a
+viewport podem não responder ao padding do documento; esses elementos continuam
+sob controle do site. Favicon pode ser bloqueado pela CSP, caso em que a inicial
+é usada.
+
+**Impacto no projeto:** Manifesto/ícones, modelo de pins, content script,
+armazenamento local e documentação de limites.

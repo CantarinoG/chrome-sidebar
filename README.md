@@ -9,7 +9,9 @@ The first version targets Chrome 155 or newer and uses Chrome's native Split
 View API. After the user grants optional site access, it injects a full-height
 vertical sidebar on the right with saved sites visible directly. Closing a
 split leaves its companion tab open; the extension restores its native
-pinned-tab status after unsplitting.
+pinned-tab status after unsplitting and returns focus to the original page.
+Saved sites use their browser-provided favicons with an initial-letter fallback.
+The page layout reserves the sidebar's width while it is visible.
 
 Chrome internal pages and other browser-restricted pages cannot host the
 injected rail. See [the plan](docs/01-PLANEJAMENTO.md) for scope and known
@@ -36,7 +38,8 @@ node --test tests/*.test.js
 ```
 
 The sidebar uses a bundled Inter font (SIL Open Font License) and does not
-request fonts from external sites.
+request fonts from external sites. Chrome toolbar icons are included at standard
+sizes.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch, atomic commit, and pull
 request workflow.

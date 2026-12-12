@@ -61,6 +61,16 @@ O host usa `all: initial` inline para não herdar estilos do site visitado. Como
 estilos inline vencem a regra `:host` do Shadow DOM, a fonte precisa ser definida
 diretamente no elemento `.sidebar`, que está dentro do Shadow DOM.
 
+O favicon já fornecido pelo objeto `chrome.tabs.Tab` é mais confiável do que
+montar uma URL a partir do domínio. A validação aceita apenas HTTP(S) e
+`data:image`; se CSP impedir a imagem no content script, a inicial permanece
+como fallback.
+
+Para a sidebar não cobrir o conteúdo normal, o content script injeta uma regra
+temporária de layout no elemento `html`. Ela reduz o espaço disponível e é
+removida ao ocultar a sidebar. Elementos fixos que usam a viewport podem ignorar
+essa redução; este é um limite do modelo de sidebar injetada em páginas.
+
 Ao desfazer um Split View, chamar `chrome.tabs.unsplit()` apenas separa as abas;
 não garante qual delas ficará selecionada. Por isso o service worker ativa
 explicitamente a aba original depois de restaurar a pinagem, sem fechar a aba

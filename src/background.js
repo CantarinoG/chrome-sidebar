@@ -46,7 +46,7 @@ async function saveCurrentPage(sender) {
 
   const sites = await getSavedSites();
   const site = ChromeSidebarModel.createSavedSite(
-    { url: tab.url, title: tab.title },
+    { url: tab.url, title: tab.title, faviconUrl: tab.favIconUrl },
     crypto.randomUUID(),
   );
   const updatedSites = ChromeSidebarModel.addSavedSite(sites, site);
