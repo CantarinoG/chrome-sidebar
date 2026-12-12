@@ -31,6 +31,10 @@ flowchart LR
   extensão.
 - **Fonte Inter local:** arquivo WOFF2 empacotado com a extensão; evita pedidos
   de fontes a terceiros e usa fallback do sistema para glifos não incluídos.
+- **API Favicon do Chrome:** fornece PNGs via recurso da própria extensão
+  (`_favicon/`) após permissão opcional `favicon`; o service worker envia os
+  bytes ao content script, que os desenha em canvas para não depender de
+  `img-src` da página.
 - **Modelo puro (`src/model.js`):** valida/normaliza URLs e aplica as operações
   de lista; não depende de APIs do Chrome, por isso pode ser testado no Node.
 - **Chrome Tabs API:** cria, localiza, move, fixa/desafixa e observa abas.
@@ -40,7 +44,8 @@ flowchart LR
 ## Fluxo: habilitar faixa
 
 1. Usuário clica no ícone da extensão.
-2. Se necessário, a ação solicita permissão opcional para páginas HTTP/HTTPS.
+2. Se necessário, a ação solicita acesso opcional a páginas HTTP/HTTPS e
+   permissão opcional para ícones de sites.
 3. Após consentimento, o service worker registra o content script para páginas
    correspondentes.
 4. O content script injeta uma faixa isolada do JavaScript da página.
@@ -48,8 +53,8 @@ flowchart LR
 ## Fluxo: salvar página
 
 1. Usuário escolhe “salvar página atual” na faixa.
-2. O service worker usa URL, título e favicon da aba remetente (não valores
-   enviados pela página).
+2. O service worker usa URL e título da aba remetente (não valores enviados pela
+   página); o ícone não é obtido da página visitada.
 3. O service worker valida e grava uma entrada em `chrome.storage.local`.
 4. A lista atualizada é enviada à faixa.
 
@@ -85,3 +90,6 @@ flowchart LR
 - Layout: quando visível, uma regra temporária reserva 82 px à direita no layout
   da página; ela é removida quando a faixa fica oculta ou desativada. Elementos
   posicionados diretamente em relação à viewport podem não acompanhar a redução.
+- Ícones: com a permissão `favicon`, o service worker consulta `_favicon/` com
+  a URL salva; o content script desenha o PNG em canvas. Sem permissão ou sem
+  resultado, a inicial fica visível.

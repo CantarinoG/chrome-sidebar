@@ -46,7 +46,7 @@ async function saveCurrentPage(sender) {
 
   const sites = await getSavedSites();
   const site = ChromeSidebarModel.createSavedSite(
-    { url: tab.url, title: tab.title, faviconUrl: tab.favIconUrl },
+    { url: tab.url, title: tab.title },
     crypto.randomUUID(),
   );
   const updatedSites = ChromeSidebarModel.addSavedSite(sites, site);
@@ -68,6 +68,38 @@ async function removeSavedPage(id) {
   return { sites: updatedSites };
 }
 
+async function getSavedSiteFavicon(id) {
+  if (!(await chrome.permissions.contains({ permissions: ["favicon"] }))) {
+    return { ok: false };
+  }
+  const site = (await getSavedSites()).find((item) => item.id === id);
+  if (!site) return { ok: false };
+
+  const faviconUrl = new URL(chrome.runtime.getURL("/_favicon/"));
+  faviconUrl.searchParams.set("pageUrl", site.url);
+  faviconUrl.searchParams.set("size", "32");
+  const response = await fetch(faviconUrl);
+  if (!response.ok) return { ok: false };
+
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (
+    bytes.length < 8 ||
+    bytes.length > 128 * 1024 ||
+    bytes[0] !== 0x89 ||
+    bytes[1] !== 0x50 ||
+    bytes[2] !== 0x4e ||
+    bytes[3] !== 0x47
+  ) {
+    return { ok: false };
+  }
+
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return { ok: true, base64: btoa(binary) };
+}
+
 async function getRailState(tab) {
   const splits = await getManagedSplits();
   const split = splits.find(
@@ -81,6 +113,9 @@ async function getRailState(tab) {
     sites: await getSavedSites(),
     currentUrl: tab?.url || "",
     splitRole,
+    faviconAccess: await chrome.permissions.contains({
+      permissions: ["favicon"],
+    }),
   };
 }
 
@@ -485,15 +520,19 @@ chrome.runtime.onStartup.addListener(() => {
 });
 
 chrome.permissions.onAdded.addListener(() => {
-  void enableRail().catch((error) =>
-    console.error("Could not enable the saved-sites rail:", error),
-  );
+  void enableRail()
+    .then(() => broadcastState())
+    .catch((error) =>
+      console.error("Could not enable the saved-sites rail:", error),
+    );
 });
 
 chrome.permissions.onRemoved.addListener(() => {
-  void disableRail().catch((error) =>
-    console.error("Could not disable the saved-sites rail:", error),
-  );
+  void hasSiteAccess()
+    .then((enabled) => (enabled ? broadcastState() : disableRail()))
+    .catch((error) =>
+      console.error("Could not update the saved-sites rail:", error),
+    );
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
@@ -579,6 +618,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     removeSavedPage(message.id)
       .then((result) => sendResponse({ ok: true, ...result }))
       .catch((error) => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
+  if (message?.type === "GET_SAVED_SITE_FAVICON") {
+    getSavedSiteFavicon(message.id)
+      .then((result) => sendResponse(result))
+      .catch(() => sendResponse({ ok: false }));
     return true;
   }
   if (message?.type === "OPEN_SAVED_SITE") {

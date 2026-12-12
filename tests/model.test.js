@@ -3,7 +3,6 @@ const assert = require("node:assert/strict");
 const {
   addSavedSite,
   createSavedSite,
-  normalizeFaviconUrl,
   normalizeSiteUrl,
   removeSavedSite,
 } = require("../src/model.js");
@@ -30,7 +29,6 @@ test("creates a saved site with a trimmed title and fallback hostname", () => {
       id: "site-1",
       url: "https://example.com/docs",
       title: "Docs",
-      faviconUrl: "",
       createdAt: 123,
     },
   );
@@ -38,20 +36,6 @@ test("creates a saved site with a trimmed title and fallback hostname", () => {
     createSavedSite({ url: "https://example.org", title: "" }, "site-2").title,
     "example.org",
   );
-});
-
-test("accepts web and image-data favicons but rejects unsafe schemes", () => {
-  assert.equal(
-    normalizeFaviconUrl("https://example.com/favicon.ico"),
-    "https://example.com/favicon.ico",
-  );
-  assert.equal(
-    normalizeFaviconUrl("data:image/png;base64,AAAA"),
-    "data:image/png;base64,AAAA",
-  );
-  assert.equal(normalizeFaviconUrl("javascript:alert(1)"), "");
-  assert.equal(normalizeFaviconUrl("chrome://favicon/"), "");
-  assert.equal(normalizeFaviconUrl("not a URL"), "");
 });
 
 test("does not add the same normalized URL twice", () => {

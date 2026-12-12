@@ -13,21 +13,7 @@
     return url.href;
   }
 
-  function normalizeFaviconUrl(value) {
-    if (typeof value !== "string" || value.length > 32768) return "";
-    if (/^data:image\/(?:png|gif|jpe?g|webp|x-icon|vnd\.microsoft\.icon|svg\+xml)(?:;[^,]*)?,/i.test(value)) {
-      return value;
-    }
-
-    try {
-      const url = new URL(value);
-      return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
-    } catch {
-      return "";
-    }
-  }
-
-  function createSavedSite({ url, title, faviconUrl }, id, createdAt = Date.now()) {
+  function createSavedSite({ url, title }, id, createdAt = Date.now()) {
     const normalizedUrl = normalizeSiteUrl(url);
     const parsedUrl = new URL(normalizedUrl);
     const safeTitle = typeof title === "string" ? title.trim().slice(0, 100) : "";
@@ -36,7 +22,6 @@
       id: id || crypto.randomUUID(),
       url: normalizedUrl,
       title: safeTitle || parsedUrl.hostname,
-      faviconUrl: normalizeFaviconUrl(faviconUrl),
       createdAt,
     };
   }
@@ -55,7 +40,6 @@
   const model = {
     addSavedSite,
     createSavedSite,
-    normalizeFaviconUrl,
     normalizeSiteUrl,
     removeSavedSite,
   };
