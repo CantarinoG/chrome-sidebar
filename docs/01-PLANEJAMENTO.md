@@ -48,6 +48,8 @@ nem seu estado de navegação.
 - Pedir somente as permissões necessárias e explicar o acesso amplo a sites.
 - Não carregar os sites salvos em iframes.
 - Manter o conteúdo normal da página fora da faixa de 82 px ocupada pela sidebar.
+- Permitir recolher a sidebar para uma alça estreita e restaurá-la sem perder
+  acesso aos sites salvos.
 - Não injetar a faixa em páginas internas/restritas do Chrome.
 - Manter a implementação pequena, compreensível e sem dependências de runtime.
 

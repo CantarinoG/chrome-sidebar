@@ -72,6 +72,10 @@ temporária de layout no elemento `html`. Ela reduz o espaço disponível e é
 removida ao ocultar a sidebar. Elementos fixos que usam a viewport podem ignorar
 essa redução; este é um limite do modelo de sidebar injetada em páginas.
 
+Uma alça de recolhimento precisa continuar reservando a largura que ainda ocupa.
+O estado recolhido reduz o gutter para 26 px e deixa o controle de reabrir sempre
+visível. Ícones SVG evitam variação de glifos entre fontes/sistemas.
+
 Ao desfazer um Split View, chamar `chrome.tabs.unsplit()` apenas separa as abas;
 não garante qual delas ficará selecionada. Por isso o service worker ativa
 explicitamente a aba original depois de restaurar a pinagem, sem fechar a aba
