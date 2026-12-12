@@ -16,3 +16,21 @@
 - **Testes:** ainda não aplicável.
 - **Pendências:** implementar e verificar o ciclo completo em Chrome 155+.
 - **Próximos passos:** estrutura de extensão e fluxo de concessão de permissão.
+
+## 2026-12-12 — Extensão MV3 e consentimento de acesso
+
+- **Objetivo:** criar a extensão carregável e permitir que o usuário habilite ou
+  remova o acesso opcional aos sites.
+- **Arquivos criados:** `manifest.json`, `src/background.js`, `src/popup.html`,
+  `src/popup.css`, `src/popup.js`.
+- **Funcionalidades implementadas:** manifesto MV3, versão mínima Chrome 155,
+  popup de consentimento, registro dinâmico do content script após consentir e
+  injeção em páginas HTTP/HTTPS já abertas.
+- **Problemas encontrados:** ainda não verificado em uma instância do Chrome.
+- **Soluções aplicadas:** erros de injeção em páginas restritas são ignorados;
+  o popup informa que páginas internas não são suportadas.
+- **Testes realizados:** `node --check` em `src/background.js` e `src/popup.js`,
+  validação do `manifest.json` com `python3 -m json.tool`; todos passaram.
+  Chromium 156.0.8078.114 está instalado, portanto supera o mínimo planejado.
+- **Pendências:** implementar conteúdo da faixa, pins e operações de abas.
+- **Próximos passos:** validar scaffold e adicionar faixa com armazenamento.
