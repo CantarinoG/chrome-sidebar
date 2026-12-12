@@ -1,0 +1,74 @@
+# 03 — Fluxo do sistema
+
+## Arquitetura planejada
+
+```mermaid
+flowchart LR
+    U[Usuário] -->|clica na ação| A[Popup / ação da extensão]
+    A -->|pede permissão| P[Chrome Permissions API]
+    P -->|acesso concedido| SW[Service worker MV3]
+    SW -->|registra script| CS[Content script]
+    CS -->|renderiza e envia ações| SW
+    SW -->|salva pins| ST[(chrome.storage.local)]
+    SW -->|cria/reutiliza/desafixa/move| T[Chrome Tabs API]
+    T -->|cria/desfaz Split View| SV[Chrome Split View]
+    T -->|eventos de estado| SW
+    SW -->|estado da faixa| CS
+```
+
+## Componentes
+
+- **Ação/popup da extensão:** dá ao usuário uma ação explícita para habilitar o
+  acesso aos sites e explica o estado da permissão.
+- **Content script:** injeta a faixa na página HTTP/HTTPS, lista entradas,
+  solicita salvar/remover/abrir e mostra o controle para fechar a divisão.
+- **Service worker:** único componente que orquestra permissões, armazenamento,
+  abas e ciclo de vida do Split View. Não depende de permanecer ativo; eventos
+  da extensão reativam-no.
+- **`chrome.storage.local`:** mantém a lista de sites e metadados próprios da
+  extensão.
+- **Chrome Tabs API:** cria, localiza, move, fixa/desafixa e observa abas.
+- **Chrome Split View API:** pareia duas abas reais e remove o pareamento sem
+  fechar nenhuma delas.
+
+## Fluxo: habilitar faixa
+
+1. Usuário clica no ícone da extensão.
+2. Se necessário, a ação solicita permissão opcional para páginas HTTP/HTTPS.
+3. Após consentimento, o service worker registra o content script para páginas
+   correspondentes.
+4. O content script injeta uma faixa isolada do JavaScript da página.
+
+## Fluxo: salvar página
+
+1. Usuário escolhe “salvar página atual” na faixa.
+2. Content script envia URL/título à extensão.
+3. O service worker valida e grava uma entrada em `chrome.storage.local`.
+4. A lista atualizada é enviada à faixa.
+
+## Fluxo: abrir e fechar uma divisão
+
+1. O usuário escolhe uma entrada salva.
+2. O service worker encontra a aba auxiliar viva ou cria uma com a URL salva.
+3. Se a aba auxiliar estava fixada, remove temporariamente a fixação.
+4. Move as abas para posições adjacentes e cria o Split View.
+5. A faixa é exibida na página auxiliar; a instância na página principal é
+   ocultada.
+6. Quando o usuário fecha a divisão (pela faixa ou pela interface do Chrome), o
+   service worker detecta que o par deixou de estar dividido.
+7. A aba auxiliar continua aberta e é fixada novamente; a faixa reaparece na
+   página principal.
+8. Na próxima abertura, o service worker reutiliza a mesma aba enquanto ela
+   existir.
+
+## Persistência e erros
+
+- Lista de sites: armazenamento local da extensão, sobrevive a reinícios.
+- Sessão viva da aba: o próprio Chrome mantém estado enquanto a aba não é
+  fechada.
+- ID da aba: identidade temporária da sessão do navegador; não é garantia de
+  identidade após reiniciar.
+- Falha ao criar Split View: comunicar erro à faixa e evitar fechar a aba.
+- Permissão negada ou retirada: não injetar; mostrar como habilitar acesso pela
+  ação da extensão.
+- Página restrita pelo Chrome: faixa ausente, sem tentar contornar a restrição.
