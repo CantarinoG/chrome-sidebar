@@ -12,7 +12,7 @@ split leaves its companion tab open; the extension restores its native
 pinned-tab status after unsplitting and returns focus to the original page.
 Saved sites use their browser-provided favicons with an initial-letter fallback.
 The page layout reserves the sidebar's width while it is visible.
-Use the chevron at the top of the strip to collapse it to a slim reopen handle.
+Use the chevron at the top of the strip to collapse it to a single reopen arrow.
 
 Chrome internal pages and other browser-restricted pages cannot host the
 injected rail. See [the plan](docs/01-PLANEJAMENTO.md) for scope and known
