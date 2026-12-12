@@ -51,3 +51,39 @@
 - **Pendências:** a interface da faixa e o ciclo Split View ainda não estão
   ligados ao modelo.
 - **Próximos passos:** construir a faixa injetada com Shadow DOM.
+
+## 2026-12-12 — Faixa injetada e ciclo de Split View
+
+- **Objetivo:** entregar a interação principal: salvar sites, abrir uma aba
+  auxiliar reutilizável ao lado da atual e preservar abas/grupos ao fechar a
+  divisão.
+- **Arquivos criados:** `src/content.js`.
+- **Arquivos modificados:** `src/background.js`, planejamento, fluxo, README e
+  aprendizados.
+- **Funcionalidades implementadas:** faixa isolada por Shadow DOM; salvar página
+  atual; listar/remover sites; abrir ou reutilizar uma aba auxiliar; criar e
+  fechar Split View; mover a faixa para a página auxiliar; manter a aba viva e
+  restaurar seu estado de fixação; tratar fechamento manual de aba; armazenar
+  referências de abas na sessão da extensão.
+- **Problemas encontrados e soluções:**
+  - `chrome.tabGroups` não está exposto sem a permissão própria. A implementação
+    usa o sentinel documentado `groupId = -1` e operações de agrupamento na API
+    `chrome.tabs`, sem pedir uma permissão adicional.
+  - Desagrupar uma aba singleton remove o grupo. Para preservar um grupo, a
+    implementação coloca temporariamente a outra aba nele e a retira ao fechar
+    a divisão. Se ambas estiverem em grupos distintos, a operação é recusada
+    sem alteração.
+- **Testes realizados:**
+  - `node --test tests/model.test.js`: 5 testes passaram.
+  - `node --check` nos scripts e validação do manifesto passaram.
+  - Chromium 156 em perfil de teste: Split View real criou duas abas com o mesmo
+    ID de divisão e ambas temporariamente não fixadas; `tabs.unsplit` manual
+    restaurou a fixação; reabrir reutilizou o mesmo ID de aba.
+  - Chromium 156: grupo singleton do host foi restaurado, companion voltou sem
+    grupo e fixado; fechar a aba companion durante a divisão restaurou o host.
+  - A concessão de permissão e a renderização visual da faixa ainda precisam de
+    validação manual em uma janela Chrome; o prompt interativo não é validável
+    no modo headless.
+- **Pendências:** validação visual e do consentimento de host em Chrome com UI;
+  testar páginas restritas e abas em grupos diferentes.
+- **Próximos passos:** revisão geral, teste final, criar PR e mesclar a branch.

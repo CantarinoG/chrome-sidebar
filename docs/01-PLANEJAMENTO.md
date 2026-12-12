@@ -62,6 +62,9 @@ nem seu estado de navegação.
 7. A faixa aparece em páginas HTTP/HTTPS após concessão do acesso opcional.
    Páginas internas e páginas para as quais o Chrome bloqueia extensões ficam
    fora do escopo.
+8. Se as duas abas estiverem em grupos diferentes, não alterar os grupos
+   silenciosamente: explicar que o usuário precisa colocá-las no mesmo grupo ou
+   remover uma delas do grupo antes de dividir.
 
 ## Tecnologias e arquitetura planejadas
 
@@ -110,6 +113,8 @@ nem seu estado de navegação.
 - Sites restritos pelo navegador não permitem a faixa.
 - O Chrome exige estados de fixação iguais dentro de uma divisão. A fixação
   nativa será temporária e restaurada ao sair da divisão.
+- Abas em grupos diferentes não podem ser pareadas sem alterar a organização
+  existente; o MVP recusa esse caso sem modificar as abas.
 - Fechar a aba auxiliar intencionalmente encerra sua sessão viva; o próximo
   clique criará uma nova aba na URL salva.
 - Persistir o mesmo documento ativo através do reinício do navegador não é

@@ -86,7 +86,10 @@ limitação e o comportamento terem sido explicados).
 após fechar a divisão.  
 **Consequências negativas:** Enquanto dividida, a aba auxiliar fica
 temporariamente não fixada; operações manuais de abas durante a transição podem
-exigir recuperação de estado.  
+exigir recuperação de estado. Se as duas abas estiverem em grupos diferentes, o
+MVP recusa a divisão para não alterar silenciosamente a organização existente.
+Se apenas uma estiver agrupada, a outra entra temporariamente nesse grupo e é
+removida ao fechar o Split View.
 **Impacto no projeto:** Orquestração no service worker e testes de ciclo de vida
 de abas.  
 **Referências:** https://developer.chrome.com/blog/split-view-api-extensions
