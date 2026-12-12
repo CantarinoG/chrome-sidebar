@@ -175,6 +175,14 @@ async function restoreTabState(tabId, pinned, groupId) {
   }
 }
 
+async function activateTab(tabId) {
+  try {
+    await chrome.tabs.update(tabId, { active: true });
+  } catch {
+    // The original tab may have been closed while the split was open.
+  }
+}
+
 async function restoreManagedSplit(record) {
   const tabs = await Promise.all(
     [record.hostTabId, record.companionTabId].map(async (id) => {
@@ -216,6 +224,7 @@ async function restoreManagedSplit(record) {
         )
       : Promise.resolve(),
   ]);
+  if (host) await activateTab(record.hostTabId);
 }
 
 async function closeManagedSplit(record) {
@@ -420,6 +429,7 @@ async function handleUnsplit(tabId) {
       record.companionGroupId,
     ),
   ]);
+  await activateTab(record.hostTabId);
   await broadcastState();
 }
 
@@ -525,6 +535,9 @@ chrome.tabs.onRemoved.addListener((tabId) => {
         // The other tab may already have been removed or unsplit.
       }
       await restoreTabState(otherTabId, otherWasPinned, otherGroupId);
+      if (removedRecord.hostTabId !== tabId) {
+        await activateTab(removedRecord.hostTabId);
+      }
     }
     const companions = await getCompanionTabs();
     for (const [key, value] of Object.entries(companions)) {

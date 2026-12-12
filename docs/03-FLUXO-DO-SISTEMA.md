@@ -65,7 +65,7 @@ flowchart LR
 7. Quando o usuário fecha a divisão (pela faixa ou pela interface do Chrome), o
    service worker detecta que o par deixou de estar dividido.
 8. A aba auxiliar continua aberta e é fixada novamente; a faixa reaparece na
-   página principal.
+   página principal, e a página principal volta a ser a aba ativa.
 9. Na próxima abertura, o service worker reutiliza a mesma aba enquanto ela
    existir.
 

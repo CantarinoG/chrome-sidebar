@@ -112,3 +112,19 @@
 - **Pendências:** validar interação visual na janela Chrome real após conceder
   acesso aos sites.
 - **Próximos passos:** revisão final, testes e PR com merge preservando commits.
+
+## 2026-12-12 — Manter a aba original ativa ao fechar
+
+- **Objetivo:** ao fechar o Split View, retornar o foco à página que o usuário
+  estava lendo antes de abrir o site salvo.
+- **Arquivos modificados:** `src/background.js` e documentação do fluxo.
+- **Comportamento implementado:** depois de desfazer a divisão e restaurar os
+  estados das abas, ativar a aba host original; a aba salva continua aberta e
+  fixada. O mesmo vale ao fechar pelo controle nativo do Chrome ou ao fechar a
+  aba companion.
+- **Testes realizados:** Chromium 156 confirmou que tanto o botão Close da
+  extensão quanto `tabs.unsplit()` ativam a aba host e deixam a companion aberta
+  e fixada. Os 5 testes Node, `node --check`, validação JSON e `git diff --check`
+  passaram.
+- **Pendências:** nenhuma para esta alteração.
+- **Próximos passos:** abrir PR, aguardar checks e mesclar preservando o commit.
