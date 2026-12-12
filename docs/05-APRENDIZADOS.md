@@ -52,6 +52,15 @@ Split View, manteve as duas páginas como abas, deixou ambas temporariamente nã
 fixadas e, ao desfazer o split, a extensão restaurou a fixação original. A
 mesma aba auxiliar foi reutilizada na abertura seguinte.
 
+Após feedback visual, o flyout foi substituído por uma sidebar fixa de altura
+total com os sites diretamente visíveis. Inter é empacotada localmente com sua
+licença, garantindo que a tipografia não dependa da instalação do usuário nem de
+requisições externas.
+
+O host usa `all: initial` inline para não herdar estilos do site visitado. Como
+estilos inline vencem a regra `:host` do Shadow DOM, a fonte precisa ser definida
+diretamente no elemento `.sidebar`, que está dentro do Shadow DOM.
+
 ## 7. O que deu errado?
 
 Durante o primeiro teste de agrupamento, o código tentou ler
