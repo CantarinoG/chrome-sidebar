@@ -2,7 +2,7 @@
   const HOST_ID = "chrome-sidebar-extension-root";
   const SIDEBAR_WIDTH = 82;
   const COLLAPSED_WIDTH = 26;
-  const UI_VERSION = "3";
+  const UI_VERSION = "4";
   const existingHost = document.getElementById(HOST_ID);
   if (existingHost?.dataset.sidebarVersion === UI_VERSION) return;
   existingHost?.remove();
@@ -72,7 +72,9 @@
         overflow: hidden;
         pointer-events: auto;
         color: #eef2f8;
-        background: linear-gradient(180deg, #111a2a 0%, #0c1320 100%);
+        background: linear-gradient(180deg, rgba(17, 26, 42, .1) 0%, rgba(12, 19, 32, .1) 100%);
+        -webkit-backdrop-filter: blur(1.5px);
+        backdrop-filter: blur(1.5px);
         border-left: 1px solid rgba(174, 190, 215, .16);
         box-shadow: -8px 0 28px rgba(5, 12, 24, .18);
       }
@@ -211,11 +213,10 @@
         flex: 0 0 34px;
         display: grid;
         place-items: center;
-        border: 1px solid hsla(var(--badge-hue), 58%, 74%, .25);
+        border: 1px solid rgba(255, 255, 255, .12);
         border-radius: 11px;
-        color: hsl(var(--badge-hue), 86%, 88%);
-        background: linear-gradient(145deg,
-          hsl(var(--badge-hue), 42%, 31%), hsl(var(--badge-hue), 47%, 22%));
+        color: #e5e9f0;
+        background: rgba(255, 255, 255, .1);
         box-shadow: inset 0 1px rgba(255,255,255,.1), 0 3px 8px rgba(0,0,0,.13);
         font-size: 13px;
         font-weight: 720;
@@ -522,7 +523,10 @@
   function render(state) {
     if (!state) return;
     currentState = state;
+    // `all: initial` on the host overrides the [hidden] attribute, so hide it
+    // through an inline display value instead.
     host.hidden = state.splitRole === "host";
+    host.style.display = host.hidden ? "none" : "block";
     updateLayoutReservation();
     closeButton.hidden = state.splitRole !== "companion";
 
@@ -549,11 +553,6 @@
       fallback.className = "fallback";
       fallback.textContent = site.title.trim().slice(0, 1).toUpperCase() || "↗";
       badge.append(fallback);
-      let hue = 0;
-      for (const character of site.url) {
-        hue = (hue * 31 + character.charCodeAt(0)) % 360;
-      }
-      badge.style.setProperty("--badge-hue", hue);
       void loadFavicon(site.id, badge);
       const label = document.createElement("span");
       label.className = "label";
@@ -607,7 +606,16 @@
 
   setLayoutReserved(SIDEBAR_WIDTH);
   document.documentElement.append(host);
-  void send("GET_STATE").then((result) => {
-    if (result?.state) render(result.state);
+  function refreshState() {
+    void send("GET_STATE").then((result) => {
+      if (result?.state) render(result.state);
+    });
+  }
+  refreshState();
+  // Broadcasts can be missed (e.g. by a tab that was frozen or still loading),
+  // so re-sync whenever the tab becomes visible or focused again.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshState();
   });
+  window.addEventListener("focus", refreshState);
 })();
